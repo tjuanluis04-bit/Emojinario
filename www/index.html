@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f4bff">
+<title>Emojinario</title>
+<style>
+:root{--bg:#edf2f7;--tile:#fff;--well:#dde5ee;--ink:#14213d;--mut:#5c6b82;--acc:#2f4bff;--on:#fff;--hl:#ffd23f;--line:#cbd6e2;--tab:62px;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1524;--tile:#18233a;--well:#0a101c;--ink:#eef2fb;--mut:#93a0b8;--acc:#7c93ff;--on:#0e1524;--line:#26334d;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+.view{max-width:640px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px calc(var(--tab) + 40px + env(safe-area-inset-bottom));min-height:100vh}
+h1{margin:6px 0 2px;font:italic 700 2rem/1.2 Georgia,'Noto Serif',serif;letter-spacing:-.02em}
+h2{margin:6px 0 10px;font:700 1.55rem/1.25 Georgia,'Noto Serif',serif}
+.sub{margin:0 0 16px;color:var(--mut)}
+small,.meta{color:var(--mut);font-size:.82rem}
+.lbl{display:block;margin-top:16px}
+.stage{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:center;min-height:240px;padding:22px 12px;background:var(--well);border-radius:24px;box-shadow:inset 0 2px 6px rgba(0,0,0,.1)}
+.emo{position:relative;width:1.5em;height:1.5em;padding:0;border:0;border-radius:16px;display:grid;place-items:center;background:var(--tile);box-shadow:0 3px 0 var(--line);font-size:clamp(34px,11.5vw,54px);line-height:1;animation:pop .55s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i)*55ms)}
+.emo.no{animation:none}
+.emo:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.emo.l{outline:3px solid var(--acc);outline-offset:1px}
+.emo.l::after{content:"🔒";position:absolute;top:-10px;right:-8px;font-size:.34em}
+.emo.u{background:var(--hl)}
+.seg{display:flex;margin-top:6px;padding:4px;background:var(--well);border-radius:14px}
+.seg button{flex:1;padding:9px 0;border:0;border-radius:11px;background:none;color:var(--mut);font:inherit;font-weight:600}
+.seg .on{background:var(--tile);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.row{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;padding:14px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--tile);color:var(--ink);font:inherit;font-weight:700}
+.btn:active{transform:scale(.97)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.btn.d{color:#d6336c}
+.strip{position:sticky;top:0;z-index:5;margin:0 -18px 12px;padding:8px 18px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.mini{display:flex;flex-wrap:wrap;gap:6px}
+.mini .emo{font-size:22px;border-radius:11px;animation:none}
+.prog{height:6px;margin:9px 0 4px;border-radius:9px;background:var(--well);overflow:hidden}
+.prog i{display:block;width:0;height:100%;background:var(--acc);transition:width .4s}
+input,textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;background:var(--tile);color:var(--ink);font:inherit;-webkit-user-select:text;user-select:text}
+input{padding:14px}
+input:focus,textarea:focus{outline:0;border-color:var(--acc)}
+#title{font:700 1.2rem Georgia,'Noto Serif',serif}
+#text{display:block;min-height:238px;margin-top:10px;padding:0 14px;resize:none;overflow:hidden;font:1.1rem/34px Georgia,'Noto Serif',serif;background:repeating-linear-gradient(to bottom,transparent 0 33px,var(--line) 33px 34px) local,var(--tile)}
+#count{display:block;margin-top:6px;text-align:right}
+#q{margin:8px 0 6px}
+.item{padding:16px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.item:active{background:var(--well)}
+.item .e{font-size:1.35rem;letter-spacing:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item h3{margin:6px 0 4px;font:700 1.2rem/1.3 Georgia,'Noto Serif',serif}
+.item p{margin:0 0 6px;color:var(--mut);font-family:Georgia,'Noto Serif',serif;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.empty{padding:56px 12px;text-align:center;color:var(--mut)}
+.empty b{display:block;margin-bottom:8px;font-size:3.5rem}
+.empty .btn{width:100%;margin-top:18px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;height:calc(var(--tab) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--tile);border-top:1px solid var(--line)}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;background:none;color:var(--mut);font:inherit;font-size:.8rem;font-weight:600}
+.tabs b{font-size:1.35rem;font-weight:400;line-height:1.2}
+.tabs .on{color:var(--acc)}
+#n:not(:empty){margin-left:5px;padding:0 6px;border-radius:9px;background:var(--acc);color:var(--on);font-size:.7rem;font-style:normal}
+body.typing .tabs{display:none}
+#sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;background:rgba(8,12,24,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+#sheet.on{opacity:1;pointer-events:auto}
+#pn{width:100%;max-height:88vh;overflow:auto;padding:22px 20px calc(22px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--bg);transform:translateY(40px);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+#sheet.on #pn{transform:none}
+.big{font-size:2rem;line-height:1.3;letter-spacing:4px}
+.story{font:1.15rem/1.8 Georgia,'Noto Serif',serif;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+#toast{position:fixed;left:50%;bottom:calc(var(--tab) + 24px + env(safe-area-inset-bottom));z-index:30;padding:10px 18px;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:600;white-space:nowrap;opacity:0;transform:translate(-50%,16px);transition:.3s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes pop{from{opacity:0;transform:scale(.3) rotate(-12deg)}to{opacity:1;transform:none}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .35s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="view" id="v-crear">
+  <h1>Emojinario</h1>
+  <p class="sub" id="hint"></p>
+  <div id="roll">
+    <div class="stage" id="tray" aria-live="polite"></div>
+    <small class="lbl">Cantidad de emojis</small>
+    <div class="seg" id="qty"></div>
+    <div class="row"><button class="btn" id="again">Tirar de nuevo</button><button class="btn p" id="go">Escribir historia</button></div>
+  </div>
+  <div id="write" hidden>
+    <div class="strip"><div class="mini" id="strip"></div><div class="prog"><i id="pbar"></i></div><small id="ptxt"></small></div>
+    <input id="title" placeholder="Título de tu historia" maxlength="60" autocomplete="off">
+    <textarea id="text" placeholder="Había una vez…"></textarea>
+    <small id="count"></small>
+    <div class="row"><button class="btn" id="back">Cambiar emojis</button><button class="btn p" id="save">Guardar historia</button></div>
+  </div>
+</section>
+<section class="view" id="v-lista" hidden>
+  <h1>Mis historias</h1>
+  <input id="q" type="search" placeholder="Buscar por título o texto" autocomplete="off">
+  <div id="list"></div>
+</section>
+</main>
+<nav class="tabs">
+  <button id="t-crear" class="on"><b>✨</b><span>Crear</span></button>
+  <button id="t-lista"><b>📚</b><span>Historias<i id="n"></i></span></button>
+</nav>
+<div id="sheet"><div id="pn"></div></div>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),K='emojinario:',
+POOL='🦊 🐙 🦉 🐢 🦋 🐝 🐳 🦁 🐸 🐧 🦄 🐉 🦀 🐌 🦔 🐘 🦒 🐼 🐨 🦇 🐺 🦜 🐞 🦈 🐬 🐍 🐇 🐓 🦆 🐷 🐵 🦖 🍎 🍕 🍩 🍉 🍪 🌮 🍓 🍄 🥕 🍰 🍫 🍯 🥑 🍜 🍇 🧀 🥐 🍌 🍒 🍔 🌙 ⭐ 🌈 🔥 🌊 🌵 🌻 🍁 ⚡ 🌋 🌸 🌴 🌲 🌍 ⛄ 🍀 🔑 📜 🧭 🎩 🧳 ⚓ 🔮 💎 🎈 🎁 📖 🎭 🎻 🧪 🔭 🚀 🛸 🚂 ⛵ 🛶 🏰 🎪 🗿 👑 🎸 🎨 ⚽ 🚲 🧲 💣 🚪 🗼 🌃 ⛺ 🎺 🔔 💌 🧸 🧙 🧜 🧚 🧛 🧞 🤖 👻 👽 🦸 💀 🎅 👸 🤴 🧟 😱 🥶 😴 🤔 😈 🥳 🤩 🤯 😭 🤫 😎 🤪 🥺'.split(' '),
+rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),
+esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),
+words=s=>s.trim().split(/\s+/).filter(Boolean).length,
+fecha=d=>new Date(d).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'}),
+load=(k,d)=>{try{return JSON.parse(localStorage.getItem(K+k))??d}catch(e){return d}},
+put=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}};
+function fresh(q){return{em:[],used:[],title:'',text:'',step:'roll',edit:null,qty:q||0}}
+let stories=load('s',[]),S=load('d',null)||fresh(),busy=0,cur=null,tt;
+const save=()=>put('d',S);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
+const shake=s=>{const e=$(s);e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')};
+function chips(list,m,anim){return list.map((x,i)=>{const on=m=='l'?!!x.l:S.used.includes(i);return`<button class="emo${m=='l'&&on?' l':''}${m=='u'&&on?' u':''}${anim?'':' no'}" style="--i:${i}" data-i="${i}" aria-pressed="${on}" aria-label="Emoji ${x.e}">${x.e}</button>`}).join('')}
+function prog(){const u=S.used.length,n=S.em.length;$('#pbar').style.width=(n?u/n*100:0)+'%';$('#ptxt').textContent=n&&u==n?'Usaste todos los emojis':u+' de '+n+' emojis usados'}
+function draw(list=S.em,anim=1){$('#tray').innerHTML=chips(list,'l',anim);$('#strip').innerHTML=chips(list,'u',0);prog()}
+function pick(){const n=S.qty||rand(3,9),keep=S.em.filter(x=>x.l).slice(0,n),rest=POOL.filter(p=>!keep.some(k=>k.e==p)).sort(()=>Math.random()-.5).slice(0,n-keep.length);return[...keep,...rest.map(e=>({e,l:0}))]}
+function roll(){if(busy)return;busy=1;const fin=pick();let k=0;const t=setInterval(()=>{if(++k>7){clearInterval(t);S.em=fin;S.used=[];draw(fin,1);busy=0;save();return}draw(fin.map(x=>x.l?x:{e:POOL[rand(0,POOL.length-1)],l:0}),0)},70)}
+function grow(){const t=$('#text');t.style.height='auto';t.style.height=Math.max(238,t.scrollHeight+3)+'px';$('#count').textContent=words(S.text)+' palabras'}
+function fill(){$('#title').value=S.title;$('#text').value=S.text;grow()}
+function step(s){S.step=s;$('#roll').hidden=s!='roll';$('#write').hidden=s!='write';$('#hint').textContent=s=='roll'?'Toca un emoji para fijarlo y vuelve a tirar.':'Usa todos los emojis en tu historia. Toca uno cuando lo uses.';if(s=='write')grow();scrollTo(0,0);save()}
+function tab(v){$('#v-crear').hidden=v!='crear';$('#v-lista').hidden=v!='lista';$('#t-crear').classList.toggle('on',v=='crear');$('#t-lista').classList.toggle('on',v=='lista');scrollTo(0,0);if(v=='lista')renderList()}
+function renderList(){const q=$('#q').value.toLowerCase(),l=stories.filter(s=>(s.t+' '+s.x).toLowerCase().includes(q));$('#n').textContent=stories.length||'';$('#list').innerHTML=l.length?l.map(s=>`<article class="item" data-id="${s.id}"><div class="e">${s.e.join(' ')}</div><h3>${esc(s.t)}</h3><p>${esc(s.x)}</p><div class="meta">${fecha(s.d)}, ${words(s.x)} palabras</div></article>`).join(''):`<div class="empty"><b>${stories.length?'🔎':'📖'}</b>${stories.length?'No hay historias con ese texto.':'Aún no hay historias.<br>Tira unos emojis y escribe la primera.'}${stories.length?'':'<button class="btn p" id="first">Crear una historia</button>'}</div>`}
+function show(id){const s=stories.find(x=>x.id==id);if(!s)return;cur=id;$('#pn').innerHTML=`<div class="big">${s.e.join(' ')}</div><h2>${esc(s.t)}</h2><div class="story">${esc(s.x)}</div><p class="meta">${fecha(s.d)}, ${words(s.x)} palabras</p><div class="row"><button class="btn" data-a="copy">Copiar</button><button class="btn" data-a="edit">Editar</button></div><div class="row"><button class="btn d" data-a="del">Eliminar</button><button class="btn p" data-a="close">Cerrar</button></div>`;$('#sheet').classList.add('on');history.pushState({s:1},'')}
+const hideSheet=()=>$('#sheet').classList.remove('on'),
+closeSheet=()=>{$('#sheet').classList.contains('on')&&history.back()},
+marks=()=>document.querySelectorAll('#qty button').forEach(c=>c.classList.toggle('on',+c.dataset.n==S.qty));
+addEventListener('popstate',hideSheet);
+addEventListener('focusin',e=>/INPUT|TEXTAREA/.test(e.target.tagName)&&document.body.classList.add('typing'));
+addEventListener('focusout',()=>document.body.classList.remove('typing'));
+$('#qty').innerHTML=[0,3,5,7,10].map(n=>`<button data-n="${n}">${n||'Al azar'}</button>`).join('');
+$('#qty').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;S.qty=+b.dataset.n;marks();roll()};
+$('#tray').onclick=e=>{const b=e.target.closest('.emo');if(!b||busy)return;const m=S.em[+b.dataset.i];m.l=m.l?0:1;draw(S.em,0);save()};
+$('#strip').onclick=e=>{const b=e.target.closest('.emo');if(!b)return;const i=+b.dataset.i,k=S.used.indexOf(i);k<0?S.used.push(i):S.used.splice(k,1);draw(S.em,0);save()};
+$('#again').onclick=roll;
+$('#go').onclick=()=>{if(S.em.length&&!busy)step('write')};
+$('#back').onclick=()=>step('roll');
+$('#title').oninput=e=>{S.title=e.target.value;save()};
+$('#text').oninput=e=>{S.text=e.target.value;grow();save()};
+$('#q').oninput=renderList;
+$('#t-crear').onclick=()=>tab('crear');
+$('#t-lista').onclick=()=>tab('lista');
+$('#list').onclick=e=>{if(e.target.id=='first')return tab('crear');const c=e.target.closest('.item');c&&show(c.dataset.id)};
+$('#save').onclick=()=>{
+ const t=S.title.trim(),x=S.text.trim();
+ if(!t){shake('#title');toast('Ponle un título a tu historia');return $('#title').focus()}
+ if(x.length<20){shake('#text');toast('Escribe un poco más para guardarla');return}
+ const o={id:S.edit||Date.now().toString(36),t,x,e:S.em.map(m=>m.e),d:Date.now()};
+ stories=S.edit?stories.map(s=>s.id==S.edit?{...o,d:s.d}:s):[o,...stories];
+ put('s',stories);S=fresh(S.qty);fill();step('roll');roll();renderList();toast('Historia guardada')
+};
+$('#sheet').onclick=e=>{
+ if(e.target.id=='sheet')return closeSheet();
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,s=stories.find(x=>x.id==cur);if(!s)return;
+ if(a=='close')closeSheet();
+ if(a=='copy'){const t=s.t+'\n'+s.e.join(' ')+'\n\n'+s.x;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Historia copiada'),()=>toast('No se pudo copiar'))}
+ if(a=='edit'){S={...fresh(S.qty),em:s.e.map(m=>({e:m,l:0})),used:s.e.map((_,i)=>i),title:s.t,text:s.x,step:'write',edit:s.id};closeSheet();fill();draw(S.em,0);tab('crear');step('write')}
+ if(a=='del'){
+  if(!b.dataset.s){b.dataset.s=1;b.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{b.dataset.s='';b.textContent='Eliminar'},3000);return}
+  stories=stories.filter(x=>x.id!=cur);put('s',stories);closeSheet();renderList();toast('Historia eliminada')
+ }
+};
+fill();marks();renderList();
+if(S.em.length){draw(S.em,0);step(S.step)}else{step('roll');roll()}
+</script>
+</body>
+</html>
